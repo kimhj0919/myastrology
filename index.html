@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>별자리 운명 분석 · Celestial Blueprint</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Noto+Sans+KR:wght@300;400;500;700&family=Cormorant+Garamond:ital,wght@0,300;1,300;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <canvas id="starCanvas"></canvas>
+  <div class="nebula n1"></div>
+  <div class="nebula n2"></div>
+
+  <main class="page-wrap">
+
+    <!-- ══ FORM CARD ══ -->
+    <div class="card" id="formCard">
+      <div class="card-topbar"></div>
+
+      <div class="card-head">
+        <p class="card-eyebrow">✦ &nbsp;서양 점성술 · 네이탈 차트&nbsp; ✦</p>
+        <h1 class="card-title">당신의 사주를 알려주세요</h1>
+      </div>
+
+      <div class="card-body">
+
+        <!-- Date of Birth -->
+        <div class="field-block">
+          <label class="field-label">생년월일 <span class="req">*</span></label>
+          <div class="row-3col">
+            <div class="sel-wrap">
+              <select id="selDay" class="sel"><option value="">일</option></select>
+              <span class="sel-arrow">▾</span>
+            </div>
+            <div class="sel-wrap">
+              <select id="selMonth" class="sel">
+                <option value="">월</option>
+                <option value="1">1월 January</option>
+                <option value="2">2월 February</option>
+                <option value="3">3월 March</option>
+                <option value="4">4월 April</option>
+                <option value="5">5월 May</option>
+                <option value="6">6월 June</option>
+                <option value="7">7월 July</option>
+                <option value="8">8월 August</option>
+                <option value="9">9월 September</option>
+                <option value="10">10월 October</option>
+                <option value="11">11월 November</option>
+                <option value="12">12월 December</option>
+              </select>
+              <span class="sel-arrow">▾</span>
+            </div>
+            <div class="sel-wrap">
+              <select id="selYear" class="sel"><option value="">년</option></select>
+              <span class="sel-arrow">▾</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Time -->
+        <div class="field-block">
+          <label class="field-label">태어난 시간 <span class="req">*</span></label>
+          <div class="row-time">
+            <div class="sel-wrap">
+              <select id="selHour" class="sel"><option value="">시 (h)</option></select>
+              <span class="sel-arrow">▾</span>
+            </div>
+            <div class="sel-wrap">
+              <select id="selMin" class="sel"><option value="">분 (min)</option></select>
+              <span class="sel-arrow">▾</span>
+            </div>
+            <label class="unknown-label">
+              <input type="checkbox" id="chkUnknown" onchange="toggleUnknown(this)" />
+              <span class="chk-box"></span>
+              <span>시간 모름</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Birth City -->
+        <div class="field-block">
+          <label class="field-label">출생 도시 <span class="req">*</span></label>
+          <div class="sel-wrap full">
+            <select id="selCity" class="sel"><option value="">도시를 선택하세요</option></select>
+            <span class="sel-arrow">▾</span>
+          </div>
+        </div>
+
+        <!-- Coords display -->
+        <div class="coord-row" id="coordRow">
+          <div class="coord-chip">
+            <span class="coord-label">위도</span>
+            <span class="coord-val" id="dLat">—</span>
+          </div>
+          <div class="coord-chip">
+            <span class="coord-label">경도</span>
+            <span class="coord-val" id="dLng">—</span>
+          </div>
+          <div class="coord-chip wide">
+            <span class="coord-label">시간대</span>
+            <span class="coord-val" id="dTz">Asia/Seoul (UTC+9)</span>
+          </div>
+        </div>
+
+        <!-- Gender -->
+        <div class="field-block">
+          <label class="field-label">성별 <span class="req">*</span></label>
+          <div class="gender-row">
+            <button class="gender-btn" data-v="male" onclick="pickGender(this)">
+              <span class="g-icon">♂</span> 남성
+            </button>
+            <button class="gender-btn" data-v="female" onclick="pickGender(this)">
+              <span class="g-icon">♀</span> 여성
+            </button>
+          </div>
+        </div>
+
+        <!-- API Key -->
+        <div class="field-block">
+          <label class="field-label">Claude API Key <span class="req">*</span></label>
+          <div class="input-wrap">
+            <input type="password" id="inputKey" class="txt-input" placeholder="sk-ant-api03-…" />
+            <button class="eye-btn" onclick="toggleKeyVis()">👁</button>
+          </div>
+          <p class="hint">브라우저 내에서만 사용 · 서버 전송·저장 없음</p>
+        </div>
+
+        <!-- Submit -->
+        <button class="submit-btn" id="submitBtn" onclick="submitForm()">
+          <span id="btnLabel">무료 사주풀이 받기</span>
+          <div class="btn-shine"></div>
+        </button>
+
+        <p class="foot-note">※ 서양 점성술 기반 네이탈 차트 분석 &nbsp;·&nbsp; 기본 분석은 무료입니다</p>
+      </div>
+    </div>
+
+    <!-- ══ LOADING ══ -->
+    <div class="card loading-card hidden" id="loadingCard">
+      <div class="card-topbar"></div>
+      <div class="loading-body">
+        <div class="orbit-wrap">
+          <div class="ring ra"></div>
+          <div class="ring rb"></div>
+          <div class="ring rc"></div>
+          <div class="planet-dot">✦</div>
+        </div>
+        <h2 class="loading-h">별자리를 분석하는 중…</h2>
+        <div class="step-list">
+          <div class="step" id="s1"><span class="s-dot"></span>출생 데이터 처리 중</div>
+          <div class="step" id="s2"><span class="s-dot"></span>행성 배치 계산 중</div>
+          <div class="step" id="s3"><span class="s-dot"></span>AI 심층 해석 중</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ RESULT ══ -->
+    <div class="result-wrap hidden" id="resultWrap">
+      <div class="result-topbar">
+        <div>
+          <h2 class="result-h" id="resTitle"></h2>
+          <p class="result-sub" id="resSub"></p>
+        </div>
+        <button class="back-btn" onclick="goBack()">← 다시 분석</button>
+      </div>
+      <div class="planet-grid" id="planetGrid"></div>
+      <div class="accordion" id="accordion"></div>
+      <button class="dl-btn" onclick="dlResult()">📄 결과 저장</button>
+    </div>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
